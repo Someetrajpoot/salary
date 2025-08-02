@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Monthly Progress Tracker</title>
+  <style>
+    :root {
+      --bg-dark: #1e293b;
+      --text-dark: #f1f5f9;
+      --card-dark: #334155;
+      --accent: #3b82f6;
+    }
+    body {
+      margin: 0;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      color: var(--text-dark);
+      background: var(--bg-dark);
+      position: relative;
+      overflow: hidden;
+    }
+    /* Full-page subtle progress fill */
+    #page-progress {
+      position: absolute;
+      inset: 0;
+      z-index: -1;
+      background: var(--bg-dark);
+    }
+    #page-progress-fill {
+      position: absolute;
+      inset: 0;
+      width: 0;
+      background: var(--accent);
+      transition: width 8s ease; /* Very slow, subtle transition */
+    }
+    .toggle {
+      position: absolute;
+      top: 1rem;
+      right: 1rem;
+      padding: 0.5rem;
+      border: none;
+      border-radius: 5px;
+      background: var(--card-dark);
+      color: var(--text-dark);
+      cursor: pointer;
+      z-index: 1;
+      transition: background 0.3s;
+    }
+    .toggle:hover {
+      background: var(--accent);
+      color: #fff;
+    }
+    .content {
+      position: relative;
+      z-index: 1;
+      text-align: center;
+      padding: 2rem;
+    }
+    h1 { color: var(--accent); margin: 0; }
+    #datetime, #countdown { margin: 0.5rem 0; }
+    #percent { margin: 1rem 0; font-size: 1.2rem; }
+    .info-cards {
+      display: flex;
+      justify-content: center;
+      gap: 1rem;
+      flex-wrap: wrap;
+      margin-top: 1rem;
+    }
+    .card {
+      background: var(--card-dark);
+      padding: 1rem;
+      border-radius: 10px;
+      width: 150px;
+      color: var(--text-dark);
+      transition: background 0.3s;
+    }
+    .card h2 { margin: 0; font-size: 0.9rem; color: var(--accent); }
+    .card p { margin: 0.5rem 0 0; font-size: 1.2rem; font-weight: 600; }
+    #calendar {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 5px;
+      max-width: 420px;
+      margin: 2rem auto;
+    }
+    .day {
+      padding: 0.5rem;
+      background: var(--card-dark);
+      border-radius: 5px;
+      color: var(--text-dark);
+      text-align: center;
+    }
+    .today { background: var(--accent); color: #fff; }
+    footer { margin-top: 2rem; font-size: 0.8rem; color: var(--text-dark); }
+  </style>
+</head>
+<body>
+  <div id="page-progress"><div id="page-progress-fill"></div></div>
+  <button class="toggle" id="theme-toggle">Toggle Theme</button>
+  <div class="content">
+    <h1>Monthly Progress Tracker</h1>
+    <div id="datetime"></div>
+    <div id="countdown"></div>
+    <div id="percent">0.00000% elapsed</div>
+    <div class="info-cards">
+      <div class="card"><h2>Salary Earned</h2><p id="earned">₹0.00</p></div>
+      <div class="card"><h2>Remaining Salary</h2><p id="remaining">₹0.00</p></div>
+      <div class="card"><h2>Workdays Left</h2><p id="workdays-left">0</p></div>
+    </div>
+    <div id="calendar"></div>
+    <footer>&copy; 2025 Progress Tracker</footer>
+  </div>
+  <script>
+    (function() {
+      const totalSalary = 150000;
+      const pageFill = document.getElementById('page-progress-fill');
+      document.getElementById('theme-toggle').onclick = () => document.body.classList.toggle('light');
+      function update() {
+        const now = new Date();
+        document.getElementById('datetime').textContent = now.toLocaleString();
+        const end = new Date(now.getFullYear(), now.getMonth()+1, 1);
+        const diff = end - now;
+        document.getElementById('countdown').textContent =
+          `Time until month end: ${Math.floor(diff/86400000)}d ${Math.floor((diff%86400000)/3600000)}h`;
+        const start = new Date(now.getFullYear(), now.getMonth(), 1);
+        const totalMs = end - start;
+        const elapsed = now - start;
+        const pct = Math.min(100, (elapsed/totalMs)*100);
+        pageFill.style.width = pct + '%';
+        document.getElementById('percent').textContent = pct.toFixed(5) + '% elapsed';
+        const earned = (elapsed/totalMs)*totalSalary;
+        document.getElementById('earned').textContent = '₹' + earned.toFixed(2);
+        document.getElementById('remaining').textContent = '₹' + Math.max(0,(totalSalary-earned)).toFixed(2);
+        const dayNum = now.getDate();
+        let workdays = 0;
+        const totalDays = new Date(now.getFullYear(), now.getMonth()+1, 0).getDate();
+        for (let d = dayNum + 1; d <= totalDays; d++) {
+          const dow = new Date(now.getFullYear(), now.getMonth(), d).getDay();
+          if (dow !== 0 && dow !== 6) workdays++;
+        }
+        document.getElementById('workdays-left').textContent = workdays;
+        const cal = document.getElementById('calendar'); cal.innerHTML = '';
+        for (let d = 1; d <= totalDays; d++) {
+          const div = document.createElement('div');
+          div.className = 'day' + (d === now.getDate() ? ' today' : '');
+          div.textContent = d;
+          cal.appendChild(div);
+        }
+      }
+      update();
+      setInterval(update, 1000);
+    })();
+  </script>
+</body>
+</html>
